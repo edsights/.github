@@ -54,7 +54,11 @@ function mappingUnder(step, keyIndent, name) {
     if (indent <= keyIndent) break;
     if (childIndent === null) childIndent = indent;
     if (indent !== childIndent) continue; // inside a block scalar
-    const [, key, value] = line.trim().match(/^([\w-]+):\s*(.*)$/);
+    const entry = line.trim().match(/^([\w-]+):\s*(.*)$/);
+    if (!entry) {
+      throw new Error(`unsupported YAML under \`${name}:\` — expected \`key: value\`, got: ${line.trim()}`);
+    }
+    const [, key, value] = entry;
     if (value === '|') {
       const body = [];
       for (let j = i + 1; j < step.length; j++) {
