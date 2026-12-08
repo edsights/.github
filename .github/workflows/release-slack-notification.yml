@@ -11,8 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Post Release Notes to Slack
-        uses: slackapi/slack-github-action@v1.27.1
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
+          # v2+ reads the webhook settings from inputs; the v1 SLACK_WEBHOOK_TYPE
+          # env var is ignored and a missing webhook-type fails the step.
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL_RELEASES }}
+          webhook-type: incoming-webhook
+          # v1 failed the step when the post failed; v2+ only warns unless set.
+          errors: true
           payload: |
             {
               "text": "*New Release Created: ${{ github.repository }}!* 🚀",
@@ -27,6 +33,3 @@ jobs:
                 }
               ]
             }
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_RELEASES }}
-          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
